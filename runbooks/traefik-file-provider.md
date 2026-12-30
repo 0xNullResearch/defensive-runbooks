@@ -4,7 +4,7 @@
 | :--- | :--- |
 | Reviewed | 2026-12-30 |
 | Traefik | [`v3.8.3`](https://github.com/traefik/traefik/releases/tag/v3.8.3), published 2026-12-17 |
-| Execution status | Configuration-reviewed; validate locally and in ACME staging before production |
+| Execution status | Automated local container path validated; ACME staging, DNS, renewal, and production untested |
 | Key boundary | No `/var/run/docker.sock` mount and no Docker auto-discovery |
 
 ## Why the file provider
