@@ -4,8 +4,14 @@ set -uo pipefail
 
 COMPOSE_DIR="${1:-.}"
 ROUTE_HOST="${ROUTE_HOST:-whoami.localhost}"
+ROUTE_PORT="${ROUTE_PORT:-80}"
 CHECK_HTTP="${CHECK_HTTP:-1}"
 FAILURES=0
+
+if ! [[ "$ROUTE_PORT" =~ ^[0-9]+$ ]] || (( ROUTE_PORT < 1 || ROUTE_PORT > 65535 )); then
+  printf 'FAIL: ROUTE_PORT must be an integer from 1 to 65535\n' >&2
+  exit 2
+fi
 
 pass() {
   printf 'PASS: %s\n' "$1"
@@ -95,7 +101,7 @@ fi
 if [[ "$CHECK_HTTP" == '1' ]]; then
   if HTTP_STATUS=$(curl --fail --silent --show-error --max-time 10 \
     --output /dev/null --write-out '%{http_code}' \
-    -H "Host: ${ROUTE_HOST}" http://127.0.0.1/); then
+    -H "Host: ${ROUTE_HOST}" "http://127.0.0.1:${ROUTE_PORT}/"); then
     if [[ "$HTTP_STATUS" == '200' ]]; then
       pass "Local HTTP route returns backend HTTP 200 for ${ROUTE_HOST}"
     else

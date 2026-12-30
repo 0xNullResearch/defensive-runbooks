@@ -14,6 +14,16 @@ trap cleanup EXIT
 cd "$LAB_DIR"
 install -m 600 /dev/null acme.json
 export ACME_EMAIL='admin@example.com'
+read -r HTTP_PORT HTTPS_PORT < <(python3 - <<'PY'
+import socket
+
+with socket.socket() as http_socket, socket.socket() as https_socket:
+    http_socket.bind(("127.0.0.1", 0))
+    https_socket.bind(("127.0.0.1", 0))
+    print(http_socket.getsockname()[1], https_socket.getsockname()[1])
+PY
+)
+export HTTP_PORT HTTPS_PORT
 
 cat > compose.yml <<'EOF'
 services:
@@ -27,8 +37,8 @@ services:
     tmpfs:
       - /tmp
     ports:
-      - "80:80"
-      - "443:443"
+      - "127.0.0.1:${HTTP_PORT}:80"
+      - "127.0.0.1:${HTTPS_PORT}:443"
     volumes:
       - ./traefik.yml:/etc/traefik/traefik.yml:ro
       - ./dynamic.yml:/etc/traefik/dynamic.yml:ro
@@ -91,7 +101,7 @@ docker compose up -d
 BACKEND_READY=0
 for _ in $(seq 1 30); do
   STATUS=$(curl --silent --output /dev/null --write-out '%{http_code}' \
-    -H 'Host: whoami.localhost' http://127.0.0.1/ || true)
+    -H 'Host: whoami.localhost' "http://127.0.0.1:${HTTP_PORT}/" || true)
   if [[ "$STATUS" == '200' ]]; then
     BACKEND_READY=1
     break
@@ -103,7 +113,7 @@ if [[ "$BACKEND_READY" != '1' ]]; then
   exit 1
 fi
 
-bash "$GITHUB_WORKSPACE/tools/validate_traefik.sh" "$LAB_DIR"
+ROUTE_PORT="$HTTP_PORT" bash "$GITHUB_WORKSPACE/tools/validate_traefik.sh" "$LAB_DIR"
 
 TRAEFIK_CONTAINER_ID=$(docker compose ps -q traefik)
 TRAEFIK_PID=$(docker inspect --format '{{.State.Pid}}' "$TRAEFIK_CONTAINER_ID")

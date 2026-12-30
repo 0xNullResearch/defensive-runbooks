@@ -151,6 +151,14 @@ class TraefikValidatorTests(ValidatorTestCase):
         self.assertIn("returned HTTP 301", result.stderr)
         self.assertNotIn("route returns backend HTTP 200", result.stdout)
 
+    def test_invalid_route_port_is_rejected(self) -> None:
+        self.install_docker()
+
+        result = self.run_validator("validate_traefik.sh", self.environment(ROUTE_PORT="0"))
+
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("ROUTE_PORT must be an integer", result.stderr)
+
     def test_disabled_no_new_privileges_is_rejected(self) -> None:
         self.install_docker()
 

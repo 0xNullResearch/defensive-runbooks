@@ -28,7 +28,7 @@ The Python check validates local Markdown links, fenced Bash syntax, high-confid
 The **Lab Validation** workflow contains two isolated jobs:
 
 - `vps-hardening` installs the documented packages, creates a synthetic administrator and key, applies SSH/UFW/Fail2ban controls, runs connection-specific validation, tests successful key login and rejected root/password login, and executes the documented SSH/UFW rollback commands.
-- `traefik-local` creates the documented Compose configuration without the local redirect override, starts pinned Traefik and whoami images, requires backend HTTP 200, checks running-container controls, and verifies `docker compose down` cleanup.
+- `traefik-local` creates the documented Compose configuration without the local redirect override, maps container ports to dynamically allocated loopback-only host ports, starts pinned Traefik and whoami images, requires backend HTTP 200, checks running-container controls and kernel `NoNewPrivs=1`, and verifies `docker compose down` cleanup.
 
 Review the actual run in **Actions → Lab Validation** before citing it. A successful run establishes only the automated paths listed above. It does not establish provider-console recovery, snapshot restoration, ACME staging, production certificate issuance, renewal, or production rollback.
 
@@ -68,6 +68,12 @@ For a different local router hostname:
 
 ```bash
 ROUTE_HOST=whoami.localhost ./tools/validate_traefik.sh /opt/traefik
+```
+
+For a loopback-only lab published on a non-default host port:
+
+```bash
+ROUTE_PORT=8080 ./tools/validate_traefik.sh /opt/traefik
 ```
 
 To validate container controls without making the local HTTP request:
