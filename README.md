@@ -56,7 +56,7 @@ Static repository validation:
 
 ```bash
 python3 -m pip install zizmor==1.34.0
-python3 -m zizmor .github/workflows
+zizmor .github/workflows
 python3 tools/validate_repository.py
 python3 -m unittest discover -s tests -p 'test_*.py' -v
 bash -n tools/validate_vps_hardening.sh tools/validate_traefik.sh \
