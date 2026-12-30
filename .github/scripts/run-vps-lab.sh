@@ -9,7 +9,7 @@ LAB_PASSWORD=$(openssl rand -base64 32)
 
 cleanup() {
   sudo ufw disable >/dev/null 2>&1 || true
-  sudo rm -f /etc/ssh/sshd_config.d/60-hardening.conf /etc/fail2ban/jail.d/sshd.local
+  sudo rm -f /etc/ssh/sshd_config.d/00-hardening.conf /etc/fail2ban/jail.d/sshd.local
   sudo sshd -t >/dev/null 2>&1 && sudo systemctl reload ssh >/dev/null 2>&1 || true
   sudo userdel -r ops >/dev/null 2>&1 || true
   rm -rf "$LAB_DIR"
@@ -40,7 +40,7 @@ ssh-keygen -q -t ed25519 -N '' -f "$LAB_DIR/id_ed25519"
 sudo install -d -m 700 -o ops -g ops /home/ops/.ssh
 sudo install -m 600 -o ops -g ops "$LAB_DIR/id_ed25519.pub" /home/ops/.ssh/authorized_keys
 
-sudo tee /etc/ssh/sshd_config.d/60-hardening.conf >/dev/null <<'EOF'
+sudo tee /etc/ssh/sshd_config.d/00-hardening.conf >/dev/null <<'EOF'
 PermitRootLogin no
 PasswordAuthentication no
 KbdInteractiveAuthentication no
@@ -104,11 +104,11 @@ else
   printf 'PASS: password SSH login fails\n'
 fi
 
-sudo rm /etc/ssh/sshd_config.d/60-hardening.conf
+sudo rm /etc/ssh/sshd_config.d/00-hardening.conf
 sudo sshd -t
 sudo systemctl reload ssh
 sudo ufw disable
-if [[ ! -e /etc/ssh/sshd_config.d/60-hardening.conf ]] \
+if [[ ! -e /etc/ssh/sshd_config.d/00-hardening.conf ]] \
   && sudo ufw status | grep -q '^Status: inactive'; then
   printf 'PASS: documented SSH and UFW rollback commands complete successfully\n'
 else

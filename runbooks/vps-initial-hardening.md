@@ -44,7 +44,7 @@ Do not proceed until both key-based login and `sudo -v` succeed in a new session
 
 ## 3. Harden SSH without losing access
 
-Create `/etc/ssh/sshd_config.d/60-hardening.conf`:
+Create `/etc/ssh/sshd_config.d/00-hardening.conf`. OpenSSH uses the first value it obtains for most directives, so this early drop-in prevents provider or cloud-init snippets such as `50-cloud-init.conf` from silently overriding the baseline:
 
 ```sshconfig
 PermitRootLogin no
@@ -128,7 +128,7 @@ Fail2ban reduces repeated attempts; it does not make password authentication saf
 From the provider console, restore the snapshot when practical. To reverse only this SSH and firewall baseline:
 
 ```bash
-sudo rm /etc/ssh/sshd_config.d/60-hardening.conf
+sudo rm /etc/ssh/sshd_config.d/00-hardening.conf
 sudo sshd -t
 sudo systemctl reload ssh
 sudo ufw disable
