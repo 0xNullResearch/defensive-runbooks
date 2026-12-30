@@ -55,11 +55,15 @@ Static repository validation:
 
 ```bash
 python3 tools/validate_repository.py
-bash -n tools/validate_vps_hardening.sh tools/validate_traefik.sh
+python3 -m unittest discover -s tests -p 'test_*.py' -v
+bash -n tools/validate_vps_hardening.sh tools/validate_traefik.sh \
+  .github/scripts/run-vps-lab.sh .github/scripts/run-traefik-lab.sh
 git diff --check
 ```
 
-Documentation CI runs these checks on pull requests. Passing static CI does not execute the runbooks and does not justify a `lab-validated` status. Use the [lab validation procedure](docs/lab-validation.md) on a disposable environment and attach sanitized execution and rollback evidence through a reviewed pull request.
+Documentation CI runs static checks and validator regression tests on pull requests. A separate **Lab Validation** workflow executes the SSH/UFW/Fail2ban runbook on an ephemeral GitHub-hosted Ubuntu 24.04 runner and the Traefik configuration in local Docker Compose. These jobs use synthetic credentials and loopback only; they do not test provider recovery, ACME staging, production issuance, or renewal.
+
+Use the [lab validation procedure](docs/lab-validation.md) for evidence boundaries. A workflow definition alone is not execution evidence; review the actual run before changing verification status.
 
 ## Related tooling
 

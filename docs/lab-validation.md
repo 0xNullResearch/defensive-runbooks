@@ -1,6 +1,6 @@
 # Lab validation procedure
 
-Static CI checks documentation structure and selected security invariants. They do not execute SSH hardening, start containers, issue certificates, or verify rollback. Use this procedure on a disposable environment before changing any runbook status to `lab-validated`.
+Documentation CI checks documentation structure, selected security invariants, and validator regression tests. The separate Lab Validation workflow executes the SSH hardening and local Traefik paths on ephemeral GitHub-hosted Ubuntu 24.04 runners. Provider recovery, ACME staging, production issuance, renewal, and production rollback remain outside that workflow's evidence boundary. Use this procedure before changing any runbook status to `lab-validated`.
 
 ## Evidence rules
 
@@ -23,7 +23,16 @@ git diff --check
 
 The Python check validates local Markdown links, fenced Bash syntax, high-confidence secret patterns, and selected Traefik invariants. It does not contact targets or execute documented commands.
 
-## 2. VPS hardening execution
+## 2. GitHub-hosted automation evidence
+
+The **Lab Validation** workflow contains two isolated jobs:
+
+- `vps-hardening` installs the documented packages, creates a synthetic administrator and key, applies SSH/UFW/Fail2ban controls, runs connection-specific validation, tests successful key login and rejected root/password login, and executes the documented SSH/UFW rollback commands.
+- `traefik-local` creates the documented Compose configuration without the local redirect override, starts pinned Traefik and whoami images, requires backend HTTP 200, checks running-container controls, and verifies `docker compose down` cleanup.
+
+Review the actual run in **Actions → Lab Validation** before citing it. A successful run establishes only the automated paths listed above. It does not establish provider-console recovery, snapshot restoration, ACME staging, production certificate issuance, renewal, or production rollback.
+
+## 3. VPS hardening execution
 
 Follow [VPS initial hardening](../runbooks/vps-initial-hardening.md). Keep the original SSH session open and verify a second key-based session before continuing.
 
@@ -46,7 +55,7 @@ Manually record all of the following:
 6. Snapshot restoration or documented rollback succeeds.
 7. Temporary accounts, firewall exceptions, and lab resources are removed.
 
-## 3. Traefik local execution
+## 4. Traefik local execution
 
 Follow [Traefik with Docker Compose and no Docker socket](../runbooks/traefik-file-provider.md) in the disposable lab. After `docker compose up -d`, run:
 
@@ -69,7 +78,7 @@ CHECK_HTTP=0 ./tools/validate_traefik.sh /opt/traefik
 
 The script checks resolved Compose configuration and the running Traefik container. It does not print ACME account data or container logs. Docker and Docker Compose v2 must already be installed; the script does not install them or start services.
 
-## 4. ACME staging and rollback evidence
+## 5. ACME staging and rollback evidence
 
 Before considering the Traefik runbook lab-validated, additionally record:
 
@@ -83,7 +92,7 @@ Before considering the Traefik runbook lab-validated, additionally record:
 
 Do not publish `acme.json`, private keys, full logs, real registration email addresses, or production identifiers.
 
-## 5. Status update acceptance
+## 6. Status update acceptance
 
 Copy [the lab report template](../templates/lab-report.md) into a private evidence workspace and complete every applicable section. Open a pull request containing only sanitized conclusions and the intended status change. The pull request must explicitly identify:
 

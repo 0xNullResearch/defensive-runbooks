@@ -22,7 +22,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: python tools/validate_repository.py
-      - run: bash -n tools/validate_vps_hardening.sh tools/validate_traefik.sh
+      - run: python -m unittest discover -s tests -p 'test_*.py' -v
+      - run: bash -n tools/validate_vps_hardening.sh tools/validate_traefik.sh .github/scripts/run-vps-lab.sh .github/scripts/run-traefik-lab.sh
       - name: Check whitespace errors
         shell: bash
         run: |

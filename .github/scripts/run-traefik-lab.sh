@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# Execute the local Traefik runbook on an ephemeral GitHub-hosted Docker runner.
+set -euo pipefail
+
+LAB_DIR=$(mktemp -d)
+cleanup() {
+  if [[ -f "$LAB_DIR/compose.yml" ]]; then
+    docker compose -f "$LAB_DIR/compose.yml" down --remove-orphans >/dev/null 2>&1 || true
+  fi
+  rm -rf "$LAB_DIR"
+}
+trap cleanup EXIT
+
+cd "$LAB_DIR"
+install -m 600 /dev/null acme.json
+export ACME_EMAIL='admin@example.com'
+
+cat > compose.yml <<'EOF'
+services:
+  traefik:
+    image: traefik:v3.8.3
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./traefik.yml:/etc/traefik/traefik.yml:ro
+      - ./dynamic.yml:/etc/traefik/dynamic.yml:ro
+      - ./acme.json:/acme.json
+    command:
+      - --certificatesresolvers.letsencrypt.acme.email=${ACME_EMAIL}
+      - --certificatesresolvers.letsencrypt.acme.storage=/acme.json
+      - --certificatesresolvers.letsencrypt.acme.tlschallenge=true
+    networks: [web]
+
+  whoami:
+    image: traefik/whoami:v1.11.0
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    networks: [web]
+
+networks:
+  web:
+    driver: bridge
+EOF
+
+cat > traefik.yml <<'EOF'
+log:
+  level: INFO
+
+api:
+  dashboard: false
+
+entryPoints:
+  web:
+    address: :80
+  websecure:
+    address: :443
+
+providers:
+  file:
+    filename: /etc/traefik/dynamic.yml
+EOF
+
+cat > dynamic.yml <<'EOF'
+http:
+  routers:
+    whoami-local:
+      rule: Host(`whoami.localhost`)
+      entryPoints: [web]
+      service: whoami
+  services:
+    whoami:
+      loadBalancer:
+        servers:
+          - url: http://whoami:80
+EOF
+
+docker compose config --quiet
+docker compose up -d
+
+BACKEND_READY=0
+for _ in $(seq 1 30); do
+  STATUS=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+    -H 'Host: whoami.localhost' http://127.0.0.1/ || true)
+  if [[ "$STATUS" == '200' ]]; then
+    BACKEND_READY=1
+    break
+  fi
+  sleep 1
+done
+if [[ "$BACKEND_READY" != '1' ]]; then
+  printf 'FAIL: local Traefik backend did not return HTTP 200 within 30 seconds\n' >&2
+  exit 1
+fi
+
+bash "$GITHUB_WORKSPACE/tools/validate_traefik.sh" "$LAB_DIR"
+
+docker compose down
+if [[ -z "$(docker compose ps -q)" ]]; then
+  printf 'PASS: documented docker compose down rollback removes lab containers\n'
+else
+  printf 'FAIL: lab containers remain after docker compose down\n' >&2
+  exit 1
+fi
+printf 'RESULT: local Traefik container lab passed; ACME staging, DNS, renewal, and production remain untested\n'
