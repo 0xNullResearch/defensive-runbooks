@@ -78,10 +78,9 @@ docker inspect --format '{{json .HostConfig.CapDrop}}' "$CONTAINER_ID" 2>/dev/nu
   | grep -q 'ALL' \
   && pass 'Traefik drops all Linux capabilities' \
   || fail 'Traefik does not drop all Linux capabilities'
-docker inspect --format '{{json .HostConfig.SecurityOpt}}' "$CONTAINER_ID" 2>/dev/null \
-  | grep -q 'no-new-privileges' \
-  && pass 'Traefik uses no-new-privileges' \
-  || fail 'Traefik lacks no-new-privileges'
+[[ "$(docker inspect --format '{{.HostConfig.NoNewPrivileges}}' "$CONTAINER_ID" 2>/dev/null)" == 'true' ]] \
+  && pass 'Traefik has no-new-privileges enabled' \
+  || fail 'Traefik does not have no-new-privileges enabled'
 if docker inspect --format '{{json .Mounts}}' "$CONTAINER_ID" 2>/dev/null \
   | grep -q '/var/run/docker.sock'; then
   fail 'Running Traefik container has a Docker socket mount'
@@ -90,11 +89,16 @@ else
 fi
 
 if [[ "$CHECK_HTTP" == '1' ]]; then
-  if curl --fail --silent --show-error --max-time 10 \
-    -H "Host: ${ROUTE_HOST}" http://127.0.0.1/ >/dev/null; then
-    pass "Local HTTP route responds for ${ROUTE_HOST}"
+  if HTTP_STATUS=$(curl --fail --silent --show-error --max-time 10 \
+    --output /dev/null --write-out '%{http_code}' \
+    -H "Host: ${ROUTE_HOST}" http://127.0.0.1/); then
+    if [[ "$HTTP_STATUS" == '200' ]]; then
+      pass "Local HTTP route returns backend HTTP 200 for ${ROUTE_HOST}"
+    else
+      fail "Local HTTP route returned HTTP ${HTTP_STATUS}, expected backend HTTP 200"
+    fi
   else
-    fail "Local HTTP route failed for ${ROUTE_HOST}"
+    fail "Local HTTP route request failed for ${ROUTE_HOST}"
   fi
 else
   printf 'INFO: HTTP route check skipped because CHECK_HTTP=%s\n' "$CHECK_HTTP"

@@ -31,7 +31,7 @@ require_command() {
   fi
 }
 
-for command in awk grep sshd systemctl ufw fail2ban-client ss; do
+for command in awk grep sshd systemctl ufw fail2ban-client ss apt-config; do
   require_command "$command"
 done
 
@@ -53,8 +53,9 @@ else
   fail 'sshd -t reported a configuration error'
 fi
 
-SSHD_EFFECTIVE=$("${SUDO[@]}" sshd -T 2>/dev/null) || {
-  printf 'FAIL: unable to read effective OpenSSH configuration\n' >&2
+SSHD_EFFECTIVE=$("${SUDO[@]}" sshd -T \
+  -C "user=${EXPECTED_ADMIN},host=localhost,addr=127.0.0.1" 2>/dev/null) || {
+  printf 'FAIL: unable to read connection-specific OpenSSH configuration\n' >&2
   exit 2
 }
 sshd_value() {
@@ -113,12 +114,34 @@ systemctl is-active --quiet fail2ban \
 "${SUDO[@]}" fail2ban-client status sshd >/dev/null 2>&1 \
   && pass 'Fail2ban sshd jail is available' \
   || fail 'Fail2ban sshd jail is unavailable'
-systemctl is-enabled --quiet unattended-upgrades \
-  && pass 'unattended-upgrades is enabled' \
-  || fail 'unattended-upgrades is not enabled'
-systemctl is-active --quiet unattended-upgrades \
-  && pass 'unattended-upgrades is active' \
-  || fail 'unattended-upgrades is not active'
+APT_PERIODIC=$(apt-config dump 2>/dev/null) || {
+  printf 'FAIL: unable to read APT periodic configuration\n' >&2
+  exit 2
+}
+apt_periodic_value() {
+  awk -v key="APT::Periodic::$1" '$1 == key {gsub(/[";]/, "", $2); print $2; exit}' \
+    <<<"$APT_PERIODIC"
+}
+UPDATE_LISTS_INTERVAL=$(apt_periodic_value Update-Package-Lists)
+UNATTENDED_INTERVAL=$(apt_periodic_value Unattended-Upgrade)
+if [[ "$UPDATE_LISTS_INTERVAL" =~ ^[0-9]+$ ]] && (( UPDATE_LISTS_INTERVAL > 0 )); then
+  pass 'APT package-list updates have a positive periodic interval'
+else
+  fail 'APT::Periodic::Update-Package-Lists is zero or missing'
+fi
+if [[ "$UNATTENDED_INTERVAL" =~ ^[0-9]+$ ]] && (( UNATTENDED_INTERVAL > 0 )); then
+  pass 'unattended upgrades have a positive periodic interval'
+else
+  fail 'APT::Periodic::Unattended-Upgrade is zero or missing'
+fi
+for timer in apt-daily.timer apt-daily-upgrade.timer; do
+  systemctl is-enabled --quiet "$timer" \
+    && pass "$timer is enabled" \
+    || fail "$timer is not enabled"
+  systemctl is-active --quiet "$timer" \
+    && pass "$timer is active" \
+    || fail "$timer is not active"
+done
 "${SUDO[@]}" ss -lntup >/dev/null 2>&1 \
   && pass 'listening sockets can be inspected; review them manually against scope' \
   || fail 'unable to inspect listening sockets'
