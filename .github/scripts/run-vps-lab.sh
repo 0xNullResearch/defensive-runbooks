@@ -49,6 +49,7 @@ MaxAuthTries 4
 LoginGraceTime 30
 AllowUsers ops
 EOF
+sudo install -d -m 755 /run/sshd
 sudo sshd -t
 sudo systemctl enable --now ssh
 sudo systemctl reload ssh

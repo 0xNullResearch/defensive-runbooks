@@ -60,7 +60,7 @@ if [[ "${1:-}" == 'inspect' ]]; then
     *ReadonlyRootfs*) printf 'true\n' ;;
     *HostConfig.Privileged*) printf 'false\n' ;;
     *CapDrop*) printf '["ALL"]\n' ;;
-    *NoNewPrivileges*) printf '%s\n' "${MOCK_NNP:-true}" ;;
+    *SecurityOpt*) printf 'no-new-privileges:%s\n' "${MOCK_NNP:-true}" ;;
     *Mounts*) printf '[]\n' ;;
     *) exit 2 ;;
   esac
@@ -131,6 +131,14 @@ CONFIG
 
 
 class TraefikValidatorTests(ValidatorTestCase):
+    def test_enabled_no_new_privileges_is_accepted(self) -> None:
+        self.install_docker()
+
+        result = self.run_validator("validate_traefik.sh", self.environment(MOCK_NNP="true"))
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("has no-new-privileges enabled", result.stdout)
+
     def test_redirect_is_not_accepted_as_backend_success(self) -> None:
         self.install_docker()
 

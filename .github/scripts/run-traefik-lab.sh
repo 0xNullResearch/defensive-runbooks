@@ -105,6 +105,16 @@ fi
 
 bash "$GITHUB_WORKSPACE/tools/validate_traefik.sh" "$LAB_DIR"
 
+TRAEFIK_CONTAINER_ID=$(docker compose ps -q traefik)
+TRAEFIK_PID=$(docker inspect --format '{{.State.Pid}}' "$TRAEFIK_CONTAINER_ID")
+if [[ "$TRAEFIK_PID" =~ ^[0-9]+$ ]] \
+  && [[ "$(awk '$1 == "NoNewPrivs:" {print $2}' "/proc/${TRAEFIK_PID}/status" 2>/dev/null)" == '1' ]]; then
+  printf 'PASS: Traefik main process has kernel NoNewPrivs=1\n'
+else
+  printf 'FAIL: Traefik main process does not have kernel NoNewPrivs=1\n' >&2
+  exit 1
+fi
+
 docker compose down
 if [[ -z "$(docker compose ps -q)" ]]; then
   printf 'PASS: documented docker compose down rollback removes lab containers\n'

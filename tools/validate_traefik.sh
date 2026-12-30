@@ -78,9 +78,13 @@ docker inspect --format '{{json .HostConfig.CapDrop}}' "$CONTAINER_ID" 2>/dev/nu
   | grep -q 'ALL' \
   && pass 'Traefik drops all Linux capabilities' \
   || fail 'Traefik does not drop all Linux capabilities'
-[[ "$(docker inspect --format '{{.HostConfig.NoNewPrivileges}}' "$CONTAINER_ID" 2>/dev/null)" == 'true' ]] \
-  && pass 'Traefik has no-new-privileges enabled' \
-  || fail 'Traefik does not have no-new-privileges enabled'
+SECURITY_OPT=$(docker inspect --format '{{range .HostConfig.SecurityOpt}}{{println .}}{{end}}' "$CONTAINER_ID" 2>/dev/null)
+if grep -Eq '^no-new-privileges(:|=)true$' <<<"$SECURITY_OPT" \
+  && ! grep -Eq '^no-new-privileges(:|=)false$' <<<"$SECURITY_OPT"; then
+  pass 'Traefik has no-new-privileges enabled'
+else
+  fail 'Traefik does not have no-new-privileges enabled'
+fi
 if docker inspect --format '{{json .Mounts}}' "$CONTAINER_ID" 2>/dev/null \
   | grep -q '/var/run/docker.sock'; then
   fail 'Running Traefik container has a Docker socket mount'

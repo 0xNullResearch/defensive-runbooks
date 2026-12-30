@@ -59,6 +59,7 @@ AllowUsers ops
 Validate and reload:
 
 ```bash
+sudo install -d -m 755 /run/sshd
 sudo sshd -t
 sudo systemctl reload ssh
 ```
