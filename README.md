@@ -55,6 +55,8 @@ The Traefik example pins [`v3.8.3`](https://github.com/traefik/traefik/releases/
 Static repository validation:
 
 ```bash
+python3 -m pip install zizmor==1.34.0
+zizmor .github/workflows
 python3 tools/validate_repository.py
 python3 -m unittest discover -s tests -p 'test_*.py' -v
 bash -n tools/validate_vps_hardening.sh tools/validate_traefik.sh \
@@ -68,7 +70,7 @@ Use the [lab validation procedure](docs/lab-validation.md) for evidence boundari
 
 ## Related tooling
 
-For a passive HTTP header and cookie baseline, use [`0xNullResearch/security-lab`](https://github.com/0xNullResearch/security-lab). It validates redirect targets, blocks non-public IP addresses by default, and emits human-readable or JSON reports. A clean header result does not establish application security.
+For a passive HTTP header and cookie baseline, use [`0xNullResearch/security-lab`](https://github.com/0xNullResearch/security-lab). It validates redirect targets, blocks non-public IP addresses by default, emits human-readable, JSON, and SARIF 2.1.0 reports, and provides a Code Scanning Action. A clean header result does not establish application security.
 
 ## Scope and responsible use
 
