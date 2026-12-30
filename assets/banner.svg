@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="360" viewBox="0 0 1500 360" role="img" aria-labelledby="title desc">
+  <title id="title">0xNull Defensive Runbooks</title>
+  <desc id="desc">Midnight navy and cobalt banner for defensive operational documentation.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#050e20"/>
+      <stop offset="0.58" stop-color="#091a38"/>
+      <stop offset="1" stop-color="#1267ed"/>
+    </linearGradient>
+    <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
+      <path d="M50 0H0V50" fill="none" stroke="#7fb3ff" stroke-opacity="0.08"/>
+    </pattern>
+  </defs>
+  <rect width="1500" height="360" rx="28" fill="url(#background)"/>
+  <rect width="1500" height="360" rx="28" fill="url(#grid)"/>
+  <path d="M1070 0L850 360H1500V0Z" fill="#1267ed" fill-opacity="0.18"/>
+  <path d="M1110 60L1180 98V176C1180 231 1110 272 1110 272C1110 272 1040 231 1040 176V98Z" fill="none" stroke="#7fb3ff" stroke-width="4"/>
+  <path d="M1078 164L1101 187L1145 134" fill="none" stroke="#dceaff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="84" y="92" fill="#7fb3ff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="24" letter-spacing="5">0XNULL // OPERATIONAL SECURITY</text>
+  <text x="80" y="186" fill="#f4f8ff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="72" font-weight="750" letter-spacing="2">DEFENSIVE RUNBOOKS</text>
+  <text x="84" y="247" fill="#dceaff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="30">Preflight. Validate. Recover. Document.</text>
+  <rect x="84" y="287" width="164" height="5" rx="2.5" fill="#1267ed"/>
+  <text x="270" y="298" fill="#7fb3ff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20">AUTHORIZED ENVIRONMENTS ONLY</text>
+</svg>

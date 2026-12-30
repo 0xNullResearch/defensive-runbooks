@@ -1,0 +1,49 @@
+name: Runbook correction or validation
+description: Report an unsafe step, reproducible defect, or version-specific validation result
+title: "[Runbook]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use synthetic data only. Do not attach secrets, private keys, ACME files, personal data, or production identifiers.
+  - type: input
+    id: document
+    attributes:
+      label: Document and section
+      placeholder: runbooks/vps-initial-hardening.md — Configure UFW
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Tested versions and commit
+      placeholder: Ubuntu 24.04 LTS, OpenSSH 9.6p1, full commit SHA
+    validations:
+      required: true
+  - type: dropdown
+    id: evidence
+    attributes:
+      label: Evidence type
+      options:
+        - Source review only
+        - Disposable local lab
+        - Staging environment
+        - Production observation with redacted synthetic evidence
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Observation and proposed correction
+      description: Include expected behavior, actual behavior, safety impact, and rollback implications.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Submission checks
+      options:
+        - label: All evidence is synthetic, redacted, and from an owned or explicitly authorized environment.
+          required: true
+        - label: I did not include credentials, personal data, or live infrastructure identifiers.
+          required: true

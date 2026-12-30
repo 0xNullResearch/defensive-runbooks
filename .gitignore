@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+acme.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.log
+reports/
+captures/
+.DS_Store
