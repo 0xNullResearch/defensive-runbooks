@@ -32,6 +32,15 @@ The **Lab Validation** workflow contains two isolated jobs:
 
 Review the actual run in **Actions → Lab Validation** before citing it. A successful run establishes only the automated paths listed above. It does not establish provider-console recovery, snapshot restoration, ACME staging, production certificate issuance, renewal, or production rollback.
 
+### Recorded scoped evidence
+
+[Lab Validation run 52732560851](https://github.com/0xNullResearch/defensive-runbooks/actions/runs/52732560851) completed successfully on 2026-12-30 at commit `3b0ffb52bdd381c06cfdeb9ce136a3c72176c913`:
+
+- `vps-hardening`: effective SSH controls, UFW, Fail2ban, APT timers, successful key login, rejected root/password login, and documented SSH/UFW rollback passed on an ephemeral Ubuntu 24.04 runner.
+- `traefik-local`: backend HTTP 200, running-container hardening, kernel `NoNewPrivs=1`, and `docker compose down` cleanup passed using dynamically allocated loopback-only ports.
+
+Provider console and snapshot recovery, ACME staging, public DNS, certificate renewal, and production execution remain untested. Later changes require a new passing run before the same scoped status is retained.
+
 ## 3. VPS hardening execution
 
 Follow [VPS initial hardening](../runbooks/vps-initial-hardening.md). Keep the original SSH session open and verify a second key-based session before continuing.

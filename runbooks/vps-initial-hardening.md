@@ -4,7 +4,7 @@
 | :--- | :--- |
 | Target | Ubuntu 24.04 LTS, OpenSSH, UFW |
 | Reviewed | 2026-12-30 |
-| Execution status | Source-reviewed; validate on a disposable VPS before production |
+| Execution status | Automated SSH/UFW/Fail2ban path validated on ephemeral Ubuntu 24.04; provider console and snapshot recovery untested |
 | Required access | Sudo and provider console/recovery access |
 
 ## Objective and threat model
