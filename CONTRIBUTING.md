@@ -22,9 +22,11 @@ git pull --ff-only
 git switch -c docs/vps-hardening-validation
 ```
 
-Inspect the complete diff and check whitespace before opening a pull request:
+Run static validation and inspect the complete diff before opening a pull request:
 
 ```bash
+python3 tools/validate_repository.py
+bash -n tools/validate_vps_hardening.sh tools/validate_traefik.sh
 git diff --check
 git diff --stat
 ```
